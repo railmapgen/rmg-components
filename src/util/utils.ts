@@ -1,9 +1,15 @@
-export const downloadAs = (filename: string, type: string, data: any) => {
+import rmgRuntime from '@railmapgen/rmg-runtime';
+
+export const downloadAs = (filename: string, type: string, data: any): Promise<void> => {
     const blob = new Blob([data], { type });
-    downloadBlobAs(filename, blob);
+    return downloadBlobAs(filename, blob);
 };
 
-export const downloadBlobAs = (filename: string, blob: Blob) => {
+export const downloadBlobAs = (filename: string, blob: Blob): Promise<void> => {
+    if (typeof rmgRuntime.downloadBlobAs === 'function') {
+        return rmgRuntime.downloadBlobAs(filename, blob);
+    }
+
     const url = window.URL.createObjectURL(blob);
 
     const a = document.createElement('a');
@@ -14,4 +20,5 @@ export const downloadBlobAs = (filename: string, blob: Blob) => {
 
     document.body.removeChild(a);
     window.URL.revokeObjectURL(url);
+    return Promise.resolve();
 };

@@ -24,21 +24,25 @@ export default function WarningDialog(props: WarningDialogProps) {
 
     const [isConfirmButtonLoading, setIsConfirmButtonLoading] = useState(false);
 
-    const handleConfirm = () => {
+    const handleConfirm = async () => {
         setIsConfirmButtonLoading(true);
 
         // dump
         const storage = rmgRuntime.storage.getAll();
         const appName = rmgRuntime.getAppName();
         const fileName = `${appName}_BACKUP_${new Date().toISOString()}.json`;
-        downloadAs(fileName, 'application/json', JSON.stringify(storage));
+        try {
+            await downloadAs(fileName, 'application/json', JSON.stringify(storage));
+        } catch (error) {
+            console.error(error);
+        } finally {
+            // clear
+            rmgRuntime.storage.clear();
 
-        // clear
-        rmgRuntime.storage.clear();
-
-        setTimeout(() => {
-            window.location.reload();
-        }, 2000);
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        }
     };
 
     return (
